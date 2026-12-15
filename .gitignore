@@ -1,0 +1,36 @@
+# Visual Studio files
+.vs/
+.vscode/
+*.user
+*.suo
+*.vsidx
+
+# Build files
+bin/
+obj/
+Debug/
+Release/
+
+# Dependencies
+node_modules/
+
+# Configuration and secrets
+appsettings.json
+appsettings.*.json
+.env
+.env.*
+secrets.json
+*.pfx
+
+# Database files
+*.mdf
+*.ldf
+*.bak
+
+# Log files
+*.log
+logs/
+
+# Operating system files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,136 @@
+### GET all employees
+GET https://localhost:7148/api/employees
+
+### POST a new employee
+POST https://localhost:7148/api/employees
+Content-Type: application/json
+
+{
+    "employeeName": "Sarah",
+    "employeeEmail": "sarahhhjjjjjjh@gmail.com",
+    "department": "Finance",
+    "jobTitle": "Accountant",
+    "status": "Active"
+}
+
+### Update employee ID 1
+PUT https://localhost:7148/api/employees/3
+Content-Type: application/json
+
+{
+    "employeeName": "John Updated",
+    "employeeEmail": "johnupdated@gmail.com",
+    "department": "IT",
+    "jobTitle": "Senior Software Developer",
+    "status": "Active"
+}
+### Delete employee ID 2
+DELETE https://localhost:7148/api/employees/3
+
+### Delete employee ID 100
+DELETE https://localhost:7148/api/employees/1
+### Add employee using DTO
+POST https://localhost:7148/api/employees
+Content-Type: application/json
+
+{
+    "employeeName": "Robert",
+    "employeeEmail": "robert@gmail.com",
+    "department": "IT",
+    "jobTitle": "Backend Developer",
+    "status": "Active"
+}
+
+### SEARCH employees by name
+GET https://localhost:7148/api/employees/search?searchTerm=sarah
+
+### SEARCH employees by email
+GET https://localhost:7148/api/employees/search?searchTerm=gmail
+
+### FILTER employees by department
+GET https://localhost:7148/api/employees/filter?department=finance
+
+### FILTER employees by status
+GET https://localhost:7148/api/employees/filter?status=Active
+
+### FILTER by department and status
+GET https://localhost:7148/api/employees/filter?department=IT&status=Active
+
+### SORT employees A to Z
+GET https://localhost:7148/api/employees/sort?sortOrder=asc
+
+### SORT employees Z to A
+GET https://localhost:7148/api/employees/sort?sortOrder=desc
+
+### PAGINATION - First page
+GET https://localhost:7148/api/employees/pagination?pageNumber=1&pageSize=5
+
+### PAGINATION - Second page
+GET https://localhost:7148/api/employees/pagination?pageNumber=2&pageSize=5
+
+
+### Test duplicate email
+POST https://localhost:7148/api/employees
+Content-Type: application/json
+
+{
+    "employeeName": "Test User",
+    "employeeEmail": "john@gmail.com",
+    "department": "IT",
+    "jobTitle": "Developer",
+    "status": "Active"
+  
+}
+
+### Test new email
+POST https://localhost:7148/api/employees
+Content-Type: application/json
+
+{
+    "employeeName": "Test User",
+    "employeeEmail": "newuser@gmail.com",
+    "department": "IT",
+    "jobTitle": "Developer",
+    "status": "Active"
+   
+}
+###
+https://localhost:7148/api/employees/paginated?pageNumber=3&pageSize=5
+
+### Search employees by name
+
+GET https://localhost:7148/api/employees/paginated?search=Sarah
+
+### Filter IT employees
+
+GET https://localhost:7148/api/employees/paginated?department=IT
+
+### Filter active employees
+
+GET https://localhost:7148/api/employees/paginated?status=Active
+
+### Sort names A-Z
+
+GET https://localhost:7148/api/employees/paginated?sortBy=employeeName&sortAscending=true
+
+### Sort names Z-A
+
+GET https://localhost:7148/api/employees/paginated?sortBy=employeeName&sortAscending=false
+
+### Combined filters and pagination
+
+GET https://localhost:7148/api/employees/paginated?department=IT&status=Active&pageNumber=1&pageSize=5
+
+### Search with no matching records
+
+GET https://localhost:7148/api/employees/paginated?search=xyz12345
+
+
+### GET DASHBOARD STATISTICS
+
+GET https://localhost:7148/api/employees/dashboard
+
+
+### GET UNIQUE DEPARTMENTS
+
+GET https://localhost:7148/api/employees/departments
