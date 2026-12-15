@@ -107,3 +107,23 @@ Master's in Information Technology Student
 Passionate about .NET development, backend engineering, cloud technologies, and building scalable applications.
 
 GitHub: https://github.com/gbhavanay-prog
+---
+
+## Application Screenshots
+
+### Employee Dashboard
+![Employee Dashboard](screenshots/dashboard.png)
+
+### Add Employee
+![Add Employee](screenshots/add-employee.png)
+
+### Edit Employee
+![Edit Employee](screenshots/edit-employee.png)
+
+### Search and Filter
+![Search and Filter](screenshots/search-filter.png)
+
+### Swagger API Documentation
+![Swagger API](screenshots/swagger-api.png)
+
+---
