@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using EmployeeManagement.API.Models;
 using EmployeeManagement.API.Services;
 using EmployeeManagement.API.DTOs;
-
+using Microsoft.AspNetCore.Authorization;
+using EmployeeManagement.API.Constants;
 namespace EmployeeManagement.API.Controllers
 {
     [ApiController]
@@ -32,6 +33,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         // GET ALL
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet]
         public async Task<IActionResult> GetEmployees()
         
@@ -53,6 +55,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         // GET BY ID
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetEmployeeById(int id)
         {
@@ -76,6 +79,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         // POST
+        [Authorize(Policy = "AdminOnly")]
         [HttpPost]
         public async Task<IActionResult> AddEmployee(EmployeeCreateDto employee)
         {
@@ -140,7 +144,8 @@ namespace EmployeeManagement.API.Controllers
             }
         }
         // PUT
-        [HttpPut("{id:int}")]
+        [Authorize(Policy = "AdminOnly")]
+        [HttpPut("{id}")]
         public async Task<IActionResult> UpdateEmployee(
             int id, [FromBody] Employee updatedEmployee)
         {
@@ -170,8 +175,8 @@ namespace EmployeeManagement.API.Controllers
         }
 
         // DELETE
-        // DELETE
-        [HttpDelete("{id:int}")]
+        [Authorize(Policy = "AdminOnly")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
             try
@@ -203,6 +208,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         // SEARCH
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet("search")]
         public async Task<IActionResult> SearchEmployees(string searchTerm)
         {
@@ -220,6 +226,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         // FILTER
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet("filter")]
         public async Task<IActionResult> FilterEmployees(
             string? department, string? status)
@@ -234,6 +241,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         // SORT
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet("sort")]
         public async Task<IActionResult> SortEmployees(
             string sortOrder = "asc")
@@ -253,6 +261,7 @@ namespace EmployeeManagement.API.Controllers
         }
 
         // PAGINATION
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet("pagination")]
         public async Task<IActionResult> GetEmployeesPaged(
             int pageNumber = 1, int pageSize = 10)
@@ -271,6 +280,7 @@ namespace EmployeeManagement.API.Controllers
 
             return Ok(response);
         }
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet("paginated")]
         public async Task<IActionResult> GetPaginatedEmployees(
      [FromQuery] EmployeeQueryDto request)
@@ -290,27 +300,33 @@ namespace EmployeeManagement.API.Controllers
             return Ok(result);
         }
         // GET DASHBOARD STATISTICS
-
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet("dashboard")]
         public async Task<IActionResult> GetDashboard()
         {
-            var result = await _employeeService
-                .GetDashboardAsync();
+            var dashboard =
+                await _employeeService.GetDashboardAsync();
 
-            return Ok(result);
+            return Ok(dashboard);
         }
 
-
         // GET DEPARTMENTS
-
+        [Authorize(Policy = "AdminOrUser")]
         [HttpGet("departments")]
         public async Task<IActionResult> GetDepartments()
         {
-            var result = await _employeeService
-                .GetDepartmentsAsync();
+            var departments =
+                await _employeeService.GetDepartmentsAsync();
 
-            return Ok(result);
+            return Ok(departments);
         }
+         
+        //[HttpGet("test-error")]
+        //public IActionResult TestError()
+        //{
+        //    throw new Exception("Testing global exception middleware");
+        //}
+
     }
 
 }

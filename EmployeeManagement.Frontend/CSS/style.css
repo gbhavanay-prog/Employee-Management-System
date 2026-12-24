@@ -15,6 +15,7 @@ body {
     color: #333;
 }
 
+
 /* =========================
    HEADINGS
 ========================= */
@@ -31,6 +32,84 @@ h2 {
     margin: 20px 0;
     font-size: 24px;
 }
+
+
+/* =========================
+   MAIN HEADER - DAY 47
+========================= */
+
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    max-width: 1400px;
+    margin: 0 auto 25px;
+}
+
+    .main-header h1 {
+        margin: 0;
+        text-align: left;
+    }
+
+
+/* =========================
+   LOGGED-IN USER - DAY 47
+========================= */
+
+.user-session {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#loggedInUsername {
+    font-size: 15px;
+    font-weight: 600;
+    color: #243b55;
+}
+
+#loggedInRole {
+    font-size: 12px;
+    color: #64748b;
+}
+
+
+/* =========================
+   LOGOUT BUTTON - DAY 47
+========================= */
+
+.logout-button {
+    padding: 10px 18px;
+    background-color: #dc2626;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .logout-button:hover {
+        background-color: #b91c1c;
+    }
+
+
+/* =========================
+   ROLE-BASED UI - DAY 47
+========================= */
+
+[hidden] {
+    display: none !important;
+}
+
 
 /* =========================
    PAGE VISIBILITY
@@ -54,6 +133,7 @@ h2 {
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
 }
+
 
 /* =========================
    EMPLOYEE HEADER
@@ -83,300 +163,10 @@ h2 {
         background-color: #1d4ed8;
     }
 
-/* =========================
-   SEARCH AND FILTERS
-========================= */
-
-.employee-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin: 20px 0;
-}
-
-    .employee-controls input,
-    .employee-controls select {
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        font-size: 14px;
-        background-color: white;
-        min-width: 0;
-    }
-
-    .employee-controls input {
-        flex: 2;
-    }
-
-    .employee-controls select {
-        flex: 1;
-    }
-
-        .employee-controls input:focus,
-        .employee-controls select:focus {
-            outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
 
 /* =========================
-   EMPLOYEE COUNT
+   DASHBOARD STATISTICS
 ========================= */
-
-#employeeCount {
-    font-weight: bold;
-    color: #475569;
-    margin-bottom: 20px;
-}
-
-/* =========================
-   EMPLOYEE TABLE
-========================= */
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background-color: white;
-    margin-top: 20px;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-th,
-td {
-    border: 1px solid #e2e8f0;
-    padding: 14px;
-    text-align: left;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-}
-
-th {
-    background-color: #243b55;
-    color: white;
-}
-
-tbody tr:nth-child(even) {
-    background-color: #f8fafc;
-}
-
-tbody tr:hover {
-    background-color: #e6f0ff;
-}
-
-/* =========================
-   FORM TITLE
-========================= */
-
-#formTitle {
-    text-align: center;
-    color: #243b55;
-    margin-top: 0;
-    margin-bottom: 25px;
-}
-
-/* =========================
-   EMPLOYEE FORM
-========================= */
-
-#employeeForm {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-    #employeeForm label {
-        display: block;
-        margin-top: 12px;
-        margin-bottom: 6px;
-        font-size: 14px;
-        font-weight: bold;
-        color: #334155;
-    }
-
-    #employeeForm input:not([type="hidden"]),
-    #employeeForm select {
-        display: block;
-        width: 100%;
-        padding: 12px;
-        margin-bottom: 8px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        font-size: 14px;
-        background-color: white;
-    }
-
-    #employeeForm input[type="hidden"] {
-        display: none;
-    }
-
-    #employeeForm input:focus,
-    #employeeForm select:focus {
-        outline: none;
-        border-color: #2563eb;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
-
-/* =========================
-   FORM BUTTONS
-========================= */
-
-.form-buttons {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 15px;
-    margin-top: 20px;
-}
-
-#employeeForm button {
-    padding: 12px 20px;
-    border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-#saveButton {
-    background-color: #2563eb;
-    color: white;
-}
-
-    #saveButton:hover {
-        background-color: #1d4ed8;
-    }
-
-    #saveButton:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
-
-#cancelButton {
-    background-color: #64748b;
-    color: white;
-}
-
-    #cancelButton:hover {
-        background-color: #475569;
-    }
-
-/* =========================
-   EDIT BUTTON
-========================= */
-
-.edit-btn {
-    background-color: #f59e0b;
-    color: white;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin: 3px;
-}
-
-    .edit-btn:hover {
-        background-color: #d97706;
-    }
-
-/* =========================
-   DELETE BUTTON
-========================= */
-
-.delete-btn {
-    background-color: #dc2626;
-    color: white;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin: 3px;
-}
-
-    .delete-btn:hover {
-        background-color: #b91c1c;
-    }
-
-/* =========================
-   RESPONSIVE DESIGN
-========================= */
-
-@media screen and (max-width: 768px) {
-
-    body {
-        padding: 15px;
-    }
-
-    h1 {
-        font-size: 24px;
-    }
-
-    h2 {
-        font-size: 20px;
-    }
-
-    .employee-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .employee-controls {
-        flex-direction: column;
-    }
-
-        .employee-controls input,
-        .employee-controls select {
-            width: 100%;
-        }
-
-    #employeeFormSection {
-        padding: 20px;
-        margin: 20px auto;
-    }
-
-    table {
-        display: block;
-        overflow-x: auto;
-    }
-
-    th,
-    td {
-        padding: 10px;
-    }
-
-    .form-buttons {
-        flex-direction: column;
-    }
-
-    #employeeForm button {
-        width: 100%;
-    }
-}
-#messageBox {
-    display: none;
-    padding: 14px 18px;
-    margin: 15px 0;
-    border-radius: 6px;
-    font-size: 15px;
-    font-weight: 500;
-}
-
-    #messageBox.success {
-        display: block;
-        background-color: #d4edda;
-        color: #155724;
-        border: 1px solid #c3e6cb;
-    }
-
-    #messageBox.error {
-        display: block;
-        background-color: #f8d7da;
-        color: #721c24;
-        border: 1px solid #f5c6cb;
-    }
-
-
 
 .dashboard {
     display: grid;
@@ -423,13 +213,286 @@ tbody tr:hover {
     border-left: 5px solid #9333ea;
     color: #9333ea;
 }
+
+
+/* =========================
+   SEARCH AND FILTERS
+========================= */
+
+.employee-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+    .employee-controls input,
+    .employee-controls select {
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 14px;
+        background-color: white;
+        min-width: 0;
+    }
+
+    .employee-controls input {
+        flex: 2;
+    }
+
+    .employee-controls select {
+        flex: 1;
+    }
+
+        .employee-controls input:focus,
+        .employee-controls select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+
+/* =========================
+   EMPLOYEE COUNT
+========================= */
+
+#employeeCount {
+    font-weight: bold;
+    color: #475569;
+    margin-bottom: 20px;
+}
+
+
+/* =========================
+   EMPLOYEE TABLE
+========================= */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+    margin-top: 20px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+th,
+td {
+    border: 1px solid #e2e8f0;
+    padding: 14px;
+    text-align: left;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+th {
+    background-color: #243b55;
+    color: white;
+}
+
+tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+tbody tr:hover {
+    background-color: #e6f0ff;
+}
+
+
+/* =========================
+   TABLE SORTING
+========================= */
+
+th[data-sort] {
+    cursor: pointer;
+    user-select: none;
+}
+
+    th[data-sort]:hover {
+        opacity: 0.8;
+    }
+
+
+/* =========================
+   FORM TITLE
+========================= */
+
+#formTitle {
+    text-align: center;
+    color: #243b55;
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+
+/* =========================
+   EMPLOYEE FORM
+========================= */
+
+#employeeForm {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+    #employeeForm label {
+        display: block;
+        margin-top: 12px;
+        margin-bottom: 6px;
+        font-size: 14px;
+        font-weight: bold;
+        color: #334155;
+    }
+
+    #employeeForm input:not([type="hidden"]),
+    #employeeForm select {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 8px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 14px;
+        background-color: white;
+    }
+
+    #employeeForm input[type="hidden"] {
+        display: none;
+    }
+
+    #employeeForm input:focus,
+    #employeeForm select:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+
+/* =========================
+   FORM BUTTONS
+========================= */
+
+.form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+#employeeForm button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#saveButton {
+    background-color: #2563eb;
+    color: white;
+}
+
+    #saveButton:hover {
+        background-color: #1d4ed8;
+    }
+
+    #saveButton:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+#cancelButton {
+    background-color: #64748b;
+    color: white;
+}
+
+    #cancelButton:hover {
+        background-color: #475569;
+    }
+
+
+/* =========================
+   EDIT BUTTON
+========================= */
+
+.edit-btn {
+    background-color: #f59e0b;
+    color: white;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+    .edit-btn:hover {
+        background-color: #d97706;
+    }
+
+
+/* =========================
+   DELETE BUTTON
+========================= */
+
+.delete-btn {
+    background-color: #dc2626;
+    color: white;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 3px;
+}
+
+    .delete-btn:hover {
+        background-color: #b91c1c;
+    }
+
+
+/* =========================
+   SUCCESS AND ERROR MESSAGES
+========================= */
+
+#messageBox {
+    display: none;
+    padding: 14px 18px;
+    margin: 15px auto;
+    max-width: 1400px;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+    #messageBox.success {
+        display: block;
+        background-color: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    #messageBox.error {
+        display: block;
+        background-color: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+
+/* =========================
+   PAGINATION
+========================= */
+
 .pagination {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 15px;
-    margin-top: 20px;
+    max-width: 1400px;
+    margin: 20px auto 0;
 }
 
 .pagination-buttons {
@@ -462,11 +525,78 @@ tbody tr:hover {
     font-weight: bold;
 }
 
-th[data-sort] {
-    cursor: pointer;
-    user-select: none;
-}
 
-    th[data-sort]:hover {
-        opacity: 0.8;
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media screen and (max-width: 768px) {
+
+    body {
+        padding: 15px;
     }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    .main-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .user-session {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .employee-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .employee-controls {
+        flex-direction: column;
+    }
+
+        .employee-controls input,
+        .employee-controls select {
+            width: 100%;
+        }
+
+    #employeeFormSection {
+        padding: 20px;
+        margin: 20px auto;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    th,
+    td {
+        padding: 10px;
+    }
+
+    .form-buttons {
+        flex-direction: column;
+    }
+
+    #employeeForm button {
+        width: 100%;
+    }
+
+    .pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pagination-buttons {
+        flex-wrap: wrap;
+    }
+}

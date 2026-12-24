@@ -3,18 +3,59 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Employee Management System</title>
 
+    <link rel="icon" href="data:,">
+
     <link rel="stylesheet" href="css/style.css">
+
 </head>
 
 <body>
 
-    <h1>Employee Management Systems</h1>
-    <div id="messageBox" role="status" aria-live="polite"></div>
+    <!-- MAIN HEADER -->
+
+    <header class="main-header">
+
+        <h1>Employee Management System</h1>
+
+        <!-- LOGGED-IN USER DETAILS -->
+
+        <div class="user-session">
+
+            <div class="user-info">
+
+                <span id="loggedInUsername"></span>
+
+                <span id="loggedInRole"></span>
+
+            </div>
+
+            <button id="logoutButton"
+                    class="logout-button"
+                    type="button">
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- MESSAGE BOX -->
+
+    <div id="messageBox"
+         role="status"
+         aria-live="polite"></div>
+
 
     <!-- EMPLOYEE LIST SECTION -->
 
@@ -25,34 +66,53 @@
             <h2>Employee List</h2>
 
             <button type="button" id="addEmployeeButton">
+
                 + Add Employee
+
             </button>
 
         </div>
 
+
+        <!-- DASHBOARD STATISTICS -->
+
         <div class="dashboard">
 
             <div class="stat-card total">
+
                 <h3>Total Employees</h3>
+
                 <p id="totalEmployees">0</p>
+
             </div>
 
             <div class="stat-card active">
+
                 <h3>Active Employees</h3>
+
                 <p id="activeEmployees">0</p>
+
             </div>
 
             <div class="stat-card inactive">
+
                 <h3>Inactive Employees</h3>
+
                 <p id="inactiveEmployees">0</p>
+
             </div>
 
             <div class="stat-card departments">
+
                 <h3>Departments</h3>
+
                 <p id="totalDepartments">0</p>
+
             </div>
 
         </div>
+
+
         <!-- SEARCH AND FILTERS -->
 
         <div class="employee-controls">
@@ -62,13 +122,19 @@
                    placeholder="Search employee by name...">
 
             <select id="departmentFilter">
+
                 <option value="">All Departments</option>
+
             </select>
 
             <select id="statusFilter">
+
                 <option value="">All Statuses</option>
+
                 <option value="Active">Active</option>
+
                 <option value="Inactive">Inactive</option>
+
             </select>
 
         </div>
@@ -84,7 +150,9 @@
         <table>
 
             <thead>
+
                 <tr>
+
                     <th data-sort="employeeId">ID ↕</th>
 
                     <th data-sort="employeeName">Name ↕</th>
@@ -97,26 +165,39 @@
 
                     <th data-sort="status">Status ↕</th>
 
-                    <th>Actions</th>
+                    <th id="actionsColumn">Actions</th>
                 </tr>
+
             </thead>
+
             <tbody id="employeeTable">
             </tbody>
 
         </table>
 
     </div>
+
+
+    <!-- PAGINATION -->
+
     <div class="pagination">
 
         <div>
+
             <label for="pageSize">Records per page:</label>
 
             <select id="pageSize">
+
                 <option value="5">5</option>
+
                 <option value="10" selected>10</option>
+
                 <option value="20">20</option>
+
                 <option value="50">50</option>
+
             </select>
+
         </div>
 
         <div class="pagination-buttons">
@@ -130,6 +211,7 @@
         </div>
 
     </div>
+
 
     <!-- ADD AND EDIT EMPLOYEE FORM SECTION -->
 
@@ -188,11 +270,15 @@
             <div class="form-buttons">
 
                 <button type="submit" id="saveButton">
+
                     Save Employee
+
                 </button>
 
                 <button type="button" id="cancelButton">
+
                     Cancel
+
                 </button>
 
             </div>
@@ -202,7 +288,9 @@
     </div>
 
 
-    <!-- JAVASCRIPT FILE -->
+    <!-- JAVASCRIPT FILES -->
+
+    <script src="auth.js"></script>
 
     <script src="employee.js"></script>
 

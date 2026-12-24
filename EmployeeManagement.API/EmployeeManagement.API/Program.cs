@@ -2,22 +2,111 @@
 using EmployeeManagement.API.Services;
 using Microsoft.EntityFrameworkCore;
 using EmployeeManagement.API.Data;
-
+using EmployeeManagement.API.Middleware;
+using Serilog;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using EmployeeManagement.API.Constants;
+using Microsoft.AspNetCore.Identity;
+using EmployeeManagement.API.Models;
+using Microsoft.OpenApi;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
+// CONFIGURE SERILOG
+
+builder.Host.UseSerilog((context, configuration) =>
+{
+    configuration
+        .MinimumLevel.Information()
+        .MinimumLevel.Override(
+            "Microsoft.AspNetCore",
+            Serilog.Events.LogEventLevel.Warning
+        )
+        .Enrich.FromLogContext()
+        .WriteTo.Console()
+        .WriteTo.File(
+            "Logs/log-.txt",
+            rollingInterval: RollingInterval.Day,
+            retainedFileCountLimit: 14
+        );
+});
+
+
+// REGISTER CONTROLLERS
 
 builder.Services.AddControllers();
+
+
+// DEPENDENCY INJECTION
+
+
+
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
+
+builder.Services.AddScoped<IJwtService, JwtService>();
+
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
+
+
+// DATABASE CONFIGURATION
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
 
-builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+
+// OPENAPI CONFIGURATION
+
+// OPENAPI CONFIGURATION WITH JWT AUTHORIZATION
+
+// OPENAPI CONFIGURATION WITH JWT AUTHORIZATION
+
+// OPENAPI CONFIGURATION WITH JWT AUTHORIZATION
+
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer(
+        (document, context, cancellationToken) =>
+        {
+            document.Components ??= new OpenApiComponents();
+
+            document.Components.SecuritySchemes ??=
+                new Dictionary<string, IOpenApiSecurityScheme>();
+
+            document.Components.SecuritySchemes["Bearer"] =
+                new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "bearer",
+                    BearerFormat = "JWT",
+                    Description = "Enter your JWT access token."
+                };
+
+            document.Security ??=
+                new List<OpenApiSecurityRequirement>();
+
+            document.Security.Add(
+                new OpenApiSecurityRequirement
+                {
+                    [new OpenApiSecuritySchemeReference(
+                        "Bearer", document
+                    )] = new List<string>()
+                });
+
+            return Task.CompletedTask;
+        });
+});
+
+// CORS CONFIGURATION
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -32,9 +121,86 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod();
     });
 });
+
+
+// JWT AUTHENTICATION CONFIGURATION
+
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException(
+        "JWT key is missing."
+    );
+
+builder.Services.AddAuthentication(
+    JwtBearerDefaults.AuthenticationScheme
+)
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters =
+        new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+
+            ValidateAudience = true,
+
+            ValidateLifetime = true,
+
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer =
+                builder.Configuration["Jwt:Issuer"],
+
+            ValidAudience =
+                builder.Configuration["Jwt:Audience"],
+
+            IssuerSigningKey =
+                new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(jwtKey)
+                ),
+
+            ClockSkew = TimeSpan.Zero
+        };
+});
+
+
+// AUTHORIZATION SERVICES
+
+
+// ROLE-BASED AUTHORIZATION POLICIES
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy =>
+    {
+        policy.RequireRole(UserRoles.Admin);
+    });
+
+    options.AddPolicy("AdminOrUser", policy =>
+    {
+        policy.RequireRole(
+            UserRoles.Admin,
+            UserRoles.User
+        );
+    });
+});
+
+
+// BUILD APPLICATION
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
+// HTTP REQUEST LOGGING
+
+app.UseSerilogRequestLogging();
+
+
+// GLOBAL EXCEPTION HANDLING
+
+app.UseMiddleware<ExceptionMiddleware>();
+
+
+// SWAGGER CONFIGURATION
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -47,10 +213,33 @@ if (app.Environment.IsDevelopment())
         );
     });
 }
+
+
+// HTTPS REDIRECTION
+
 app.UseHttpsRedirection();
+
+
+// CORS MIDDLEWARE
+
 app.UseCors("AllowFrontend");
+
+
+// AUTHENTICATION MIDDLEWARE
+
+app.UseAuthentication();
+
+
+// AUTHORIZATION MIDDLEWARE
+
 app.UseAuthorization();
 
+
+// MAP CONTROLLERS
+
 app.MapControllers();
+
+
+// RUN APPLICATION
 
 app.Run();

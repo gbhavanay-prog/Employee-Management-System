@@ -8,22 +8,36 @@ namespace EmployeeManagement.API.Services
 {
     public class EmployeeService : IEmployeeService
     {
+
         private readonly AppDbContext _context;
 
-        public EmployeeService(AppDbContext context)
+        private readonly ILogger<EmployeeService> _logger;
+
+        public EmployeeService(
+            AppDbContext context,
+            ILogger<EmployeeService> logger)
         {
             _context = context;
+            _logger = logger;
         }
+
 
         // GET ALL EMPLOYEES
         public async Task<List<Employee>> GetAllEmployeesAsync()
         {
+            _logger.LogInformation(
+    "Retrieving all employees"
+);
             return await _context.Employees.ToListAsync();
         }
 
         // GET EMPLOYEE BY ID
         public async Task<Employee?> GetEmployeeByIdAsync(int id)
         {
+            _logger.LogInformation(
+    "Retrieving employee with ID {EmployeeId}",
+    id
+);
             return await _context.Employees
                 .FirstOrDefaultAsync(e => e.EmployeeId == id);
         }
@@ -34,6 +48,10 @@ namespace EmployeeManagement.API.Services
             await _context.Employees.AddAsync(employee);
 
             await _context.SaveChangesAsync();
+            _logger.LogInformation(
+    "Employee created successfully. Employee ID: {EmployeeId}",
+    employee.EmployeeId
+);
 
             return employee;
         }
@@ -53,7 +71,10 @@ namespace EmployeeManagement.API.Services
             employee.JobTitle = updatedEmployee.JobTitle;
             employee.Status = updatedEmployee.Status;
             //employee.DepartmentID = updatedEmployee.DepartmentID;
-
+            _logger.LogInformation(
+    "Employee updated successfully. Employee ID: {EmployeeId}",
+    employee.EmployeeId
+);
             await _context.SaveChangesAsync();
 
             return employee;
@@ -65,11 +86,22 @@ namespace EmployeeManagement.API.Services
             var employee = await GetEmployeeByIdAsync(id);
 
             if (employee == null)
+            {
+                _logger.LogWarning(
+                    "Employee with ID {EmployeeId} was not found",
+                    id
+                );
+
                 return false;
+            }
 
             _context.Employees.Remove(employee);
 
             await _context.SaveChangesAsync();
+            _logger.LogInformation(
+    "Employee deleted successfully. Employee ID: {EmployeeId}",
+    id
+);
 
             return true;
         }
@@ -235,35 +267,24 @@ namespace EmployeeManagement.API.Services
 
         public async Task<DashboardDto> GetDashboardAsync()
         {
-            var query = _context.Employees.AsNoTracking();
-
-            int totalEmployees = await query.CountAsync();
-
-            int activeEmployees = await query.CountAsync(e =>
-                e.Status != null &&
-                e.Status.ToLower() == "active"
-            );
-
-            int inactiveEmployees = await query.CountAsync(e =>
-                e.Status != null &&
-                e.Status.ToLower() == "inactive"
-            );
-
-            int totalDepartments = await query
-                .Where(e =>
-                    e.Department != null &&
-                    e.Department.Trim() != ""
-                )
-                .Select(e => e.Department.Trim().ToLower())
-                .Distinct()
-                .CountAsync();
-
-                       return new DashboardDto
+            return new DashboardDto
             {
-                TotalEmployees = totalEmployees,
-                ActiveEmployees = activeEmployees,
-                InactiveEmployees = inactiveEmployees,
-                TotalDepartments = totalDepartments
+                TotalEmployees =
+                    await _context.Employees.CountAsync(),
+
+                ActiveEmployees =
+                    await _context.Employees
+                        .CountAsync(e => e.Status == "Active"),
+
+                InactiveEmployees =
+                    await _context.Employees
+                        .CountAsync(e => e.Status == "Inactive"),
+
+                TotalDepartments =
+                    await _context.Employees
+                        .Select(e => e.Department)
+                        .Distinct()
+                        .CountAsync()
             };
         }
 
@@ -275,14 +296,9 @@ namespace EmployeeManagement.API.Services
         public async Task<List<string>> GetDepartmentsAsync()
         {
             return await _context.Employees
-                .AsNoTracking()
-                .Where(e =>
-                    e.Department != null &&
-                    e.Department.Trim() != ""
-                )
-                .Select(e => e.Department.Trim())
+                .Select(e => e.Department)
                 .Distinct()
-                .OrderBy(department => department)
+                .OrderBy(d => d)
                 .ToListAsync();
         }
 

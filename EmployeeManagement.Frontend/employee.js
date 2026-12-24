@@ -140,7 +140,7 @@ async function getPaginatedEmployees() {
 
         });
 
-        const response = await fetch(
+        const response = await authFetch(
             `${API_URL}/paginated?${params.toString()}`
         );
 
@@ -188,6 +188,7 @@ async function getPaginatedEmployees() {
         showMessage(error.message, "error");
     }
 }
+
 // DISPLAY EMPLOYEES
 
 function displayEmployees(employees) {
@@ -202,7 +203,7 @@ function displayEmployees(employees) {
 
         const cell = document.createElement("td");
 
-        cell.colSpan = 7;
+        cell.colSpan = isAdmin() ? 7 : 6;
 
         cell.textContent = "No employees found.";
 
@@ -251,44 +252,54 @@ function displayEmployees(employees) {
         const actionCell = document.createElement("td");
 
 
-        // EDIT BUTTON
+        // ONLY ADMIN CAN EDIT AND DELETE
 
-        const editButton = document.createElement("button");
+        // ACTIONS COLUMN - ADMIN ONLY
 
-        editButton.textContent = "Edit";
+        if (isAdmin()) {
 
-        editButton.type = "button";
+            const actionCell = document.createElement("td");
 
-        editButton.className = "edit-btn";
+            // EDIT BUTTON
 
-        editButton.addEventListener("click", function () {
+            const editButton = document.createElement("button");
 
-            editEmployee(employee);
+            editButton.textContent = "Edit";
 
-        });
+            editButton.type = "button";
 
-        actionCell.appendChild(editButton);
+            editButton.className = "edit-btn";
+
+            editButton.addEventListener("click", function () {
+
+                editEmployee(employee);
+
+            });
+
+            actionCell.appendChild(editButton);
 
 
-        // DELETE BUTTON
+            // DELETE BUTTON
 
-        const deleteButton = document.createElement("button");
+            const deleteButton = document.createElement("button");
 
-        deleteButton.textContent = "Delete";
+            deleteButton.textContent = "Delete";
 
-        deleteButton.type = "button";
+            deleteButton.type = "button";
 
-        deleteButton.className = "delete-btn";
+            deleteButton.className = "delete-btn";
 
-        deleteButton.addEventListener("click", function () {
+            deleteButton.addEventListener("click", function () {
 
-            deleteEmployee(employee.employeeId);
+                deleteEmployee(employee.employeeId);
 
-        });
+            });
 
-        actionCell.appendChild(deleteButton);
+            actionCell.appendChild(deleteButton);
 
-        row.appendChild(actionCell);
+            row.appendChild(actionCell);
+
+        }
 
         table.appendChild(row);
 
@@ -296,81 +307,103 @@ function displayEmployees(employees) {
 }
 
 
-// LOAD DEPARTMENTS
-
 // LOAD DEPARTMENTS FROM API
+
 
 async function loadDepartments() {
 
-    const response = await fetch(
-        `${API_URL}/departments`
-    );
+    try {
 
-    if (!response.ok) {
+        const response = await authFetch(`${API_URL}/departments`);
 
-        throw new Error("Unable to load departments");
-    }
+        if (!response.ok) {
+            throw new Error("Unable to load departments");
+        }
 
-    const departments = await response.json();
+        const departments = await response.json();
 
-    console.log("Departments:", departments);
+        const departmentFilter =
+            document.getElementById("departmentFilter");
 
-    const departmentFilter =
-        document.getElementById("departmentFilter");
+        const selectedDepartment = departmentFilter.value;
 
-    const previousDepartment = departmentFilter.value;
+        departmentFilter.innerHTML =
+            '<option value="">All Departments</option>';
 
-    departmentFilter.innerHTML =
-        '<option value="">All Departments</option>';
+        departments.forEach(department => {
 
-    departments.forEach(department => {
+            const option = document.createElement("option");
 
-        const option = document.createElement("option");
+            option.value = department;
+            option.textContent = department;
 
-        option.value = department;
+            departmentFilter.appendChild(option);
 
-        option.textContent = department;
+        });
 
-        departmentFilter.appendChild(option);
+        if (departments.includes(selectedDepartment)) {
 
-    });
+            departmentFilter.value = selectedDepartment;
 
-    if (departments.includes(previousDepartment)) {
+        }
 
-        departmentFilter.value = previousDepartment;
+        console.log("Departments:", departments);
+
+    } catch (error) {
+
+        console.error("Department error:", error);
+
     }
 }
+
+async function refreshEmployeeData() {
+
+    await loadDepartments();
+
+    await updateDashboard();
+
+    await getPaginatedEmployees();
+
+}
+
 // UPDATE DASHBOARD
 
 // UPDATE DASHBOARD FROM API
 
+
 async function updateDashboard() {
 
-    const response = await fetch(
-        `${API_URL}/dashboard`
-    );
+    try {
 
-    if (!response.ok) {
+        const response = await authFetch(`${API_URL}/dashboard`);
 
-        throw new Error("Unable to load dashboard");
+        if (!response.ok) {
+            throw new Error("Unable to load dashboard");
+        }
+
+        const dashboard = await response.json();
+
+        document.getElementById("totalEmployees").textContent =
+            dashboard.totalEmployees;
+
+        document.getElementById("activeEmployees").textContent =
+            dashboard.activeEmployees;
+
+        document.getElementById("inactiveEmployees").textContent =
+            dashboard.inactiveEmployees;
+
+        document.getElementById("totalDepartments").textContent =
+            dashboard.totalDepartments;
+
+        console.log("Dashboard statistics:", dashboard);
+
+    } catch (error) {
+
+        console.error("Dashboard error:", error);
+
     }
-
-    const dashboard = await response.json();
-
-    console.log("Dashboard statistics:", dashboard);
-
-    document.getElementById("totalEmployees").textContent =
-        dashboard.totalEmployees;
-
-    document.getElementById("activeEmployees").textContent =
-        dashboard.activeEmployees;
-
-    document.getElementById("inactiveEmployees").textContent =
-        dashboard.inactiveEmployees;
-
-    document.getElementById("totalDepartments").textContent =
-        dashboard.totalDepartments;
 }
+
 
 // FILTER EMPLOYEES
 
@@ -466,6 +499,16 @@ document.querySelectorAll("th[data-sort]")
 
 addEmployeeButton.addEventListener("click", function () {
 
+    if (!isAdmin()) {
+
+        showMessage(
+            "Access denied. Only Admin can add employees.",
+            "error"
+        );
+
+        return;
+    }
+
     editingEmployeeId = null;
 
     employeeForm.reset();
@@ -478,10 +521,15 @@ addEmployeeButton.addEventListener("click", function () {
 
 });
 
-
 // EDIT EMPLOYEE
 
 function editEmployee(employee) {
+    if (!isAdmin()) {
+
+        showMessage("Access denied.", "error");
+
+        return;
+    }
 
     editingEmployeeId = employee.employeeId;
 
@@ -568,6 +616,12 @@ async function getApiError(response) {
 employeeForm.addEventListener("submit", async function (event) {
 
     event.preventDefault();
+    if (!isAdmin()) {
+
+        showMessage("Access denied.", "error");
+
+        return;
+    }
 
     const employee = {
 
@@ -681,7 +735,7 @@ employeeForm.addEventListener("submit", async function (event) {
 
         // SEND API REQUEST
 
-        const response = await fetch(url, {
+        const response = await authFetch(url, {
 
             method: method,
 
@@ -732,8 +786,7 @@ employeeForm.addEventListener("submit", async function (event) {
 
         showEmployeeList();
 
-        await getEmployees();
-
+        await refreshEmployeeData();
     } catch (error) {
 
         console.error("Error saving employee:", error);
@@ -749,35 +802,33 @@ employeeForm.addEventListener("submit", async function (event) {
     }
 
 });
+
 // DELETE EMPLOYEE
 
 async function deleteEmployee(employeeId) {
+    if (!isAdmin()) {
+
+        showMessage("Access denied.", "error");
+
+        return;
+    }
 
     const confirmDelete = confirm(
-
         "Are you sure you want to delete this employee?"
-
     );
 
     if (!confirmDelete) {
-
         return;
     }
 
     try {
 
-        const response = await fetch(
-
+        const response = await authFetch(
             `${API_URL}/${employeeId}`,
-
             {
-
                 method: "DELETE"
-
             }
-
         );
-
 
         // HANDLE DELETE ERRORS
 
@@ -788,39 +839,105 @@ async function deleteEmployee(employeeId) {
             throw new Error(errorMessage);
         }
 
-
         // SUCCESS MESSAGE
 
         showMessage(
-
             "Employee deleted successfully!",
-
             "success"
-
         );
 
-        await getEmployees();
+        // REFRESH DASHBOARD, DEPARTMENTS AND TABLE
+
+        await refreshEmployeeData();
 
     } catch (error) {
 
         console.error("Error deleting employee:", error);
 
         showMessage(
-
             error.message || "Unable to delete employee.",
-
             "error"
-
         );
     }
 }
+// APPLY ROLE PERMISSIONS
+
+
+// APPLY ROLE PERMISSIONS
+
+// APPLY ROLE PERMISSIONS
+
+function applyRolePermissions() {
+
+    const admin = isAdmin();
+
+    const addButton =
+        document.getElementById("addEmployeeButton");
+
+    const actionsColumn =
+        document.getElementById("actionsColumn");
+
+    if (addButton) {
+
+        addButton.hidden = !admin;
+    }
+
+    if (actionsColumn) {
+
+        actionsColumn.hidden = !admin;
+    }
+}
+// DISPLAY LOGGED-IN USER
+
+function displayLoggedInUser() {
+
+    const usernameElement =
+        document.getElementById("loggedInUsername");
+
+    const roleElement =
+        document.getElementById("loggedInRole");
+
+    if (usernameElement) {
+
+        usernameElement.textContent =
+            getUsername() || "User";
+    }
+
+    if (roleElement) {
+
+        roleElement.textContent =
+            getUserRole() || "";
+    }
+}
+
+// LOGOUT BUTTON
+
+const logoutButton =
+    document.getElementById("logoutButton");
+
+if (logoutButton) {
+
+    logoutButton.addEventListener(
+        "click",
+        logout
+    );
+}
+
 
 
 // INITIALIZE APPLICATION
 
-recordsPerPage =
-    Number(document.getElementById("pageSize").value) || 10;
+if (requireAuth()) {
 
-showEmployeeList();
+    recordsPerPage =
+        Number(document.getElementById("pageSize").value) || 10;
 
-getEmployees();
+    displayLoggedInUser();
+
+    applyRolePermissions();
+
+    showEmployeeList();
+
+    refreshEmployeeData();
+}
+
