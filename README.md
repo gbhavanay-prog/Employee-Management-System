@@ -184,3 +184,56 @@ The project includes an automated Postman collection for validating API function
 Access tokens and temporary employee IDs are generated dynamically during execution.
 
 Actual credentials and authentication tokens are excluded from the repository for security.
+
+## Day 49 - Global Exception Handling and API Error Management
+
+### Backend Improvements
+
+- Implemented centralized exception handling using custom middleware.
+- Standardized unexpected API errors using ASP.NET Core ProblemDetails.
+- Added Trace ID support for error tracking and troubleshooting.
+- Integrated Serilog for structured exception and request logging.
+- Protected sensitive exception details from API consumers.
+
+### Frontend Improvements
+
+- Implemented reusable API error handling.
+- Added support for JSON and plain-text error responses.
+- Improved validation and duplicate email error messages.
+- Added error notifications for dashboard and department requests.
+- Preserved role-based access and CRUD functionality.
+- Updated the employee API URL for same-origin deployment.
+
+### API Testing
+
+Verified the following HTTP status codes using Postman:
+
+| Status Code | Description           |
+| ----------- | --------------------- |
+| 200         | Successful Request    |
+| 400         | Bad Request           |
+| 401         | Unauthorized          |
+| 403         | Forbidden             |
+| 404         | Not Found             |
+| 409         | Conflict              |
+| 500         | Internal Server Error |
+
+### Frontend Testing
+
+- Admin and User authentication
+- Role-based UI permissions
+- Employee CRUD operations
+- Search, filtering and pagination
+- Dashboard statistics
+- Duplicate email error handling
+
+### Technologies Used
+
+- ASP.NET Core Web API
+- C#
+- ProblemDetails
+- Custom Middleware
+- Serilog
+- JavaScript
+- Postman
+- Git and GitHub

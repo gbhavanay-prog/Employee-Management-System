@@ -1,4 +1,4 @@
-﻿
+
 using Microsoft.AspNetCore.Mvc;
 using EmployeeManagement.API.Models;
 using EmployeeManagement.API.Services;
@@ -31,12 +31,12 @@ namespace EmployeeManagement.API.Controllers
                 Status = employee.Status
             };
         }
-         
+
         // GET ALL
         [Authorize(Policy = "AdminOrUser")]
         [HttpGet]
         public async Task<IActionResult> GetEmployees()
-        
+
         {
             try
             {
@@ -320,13 +320,6 @@ namespace EmployeeManagement.API.Controllers
 
             return Ok(departments);
         }
-         
-        //[HttpGet("test-error")]
-        //public IActionResult TestError()
-        //{
-        //    throw new Exception("Testing global exception middleware");
-        //}
-
     }
 
 }

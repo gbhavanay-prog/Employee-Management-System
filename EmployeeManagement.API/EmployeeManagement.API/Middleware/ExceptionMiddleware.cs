@@ -1,5 +1,4 @@
-﻿
-using EmployeeManagement.API.DTOs;
+﻿using Microsoft.AspNetCore.Mvc;
 
 namespace EmployeeManagement.API.Middleware
 {
@@ -23,6 +22,11 @@ namespace EmployeeManagement.API.Middleware
             {
                 await _next(context);
             }
+            catch (OperationCanceledException)
+                when (context.RequestAborted.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(
@@ -38,21 +42,29 @@ namespace EmployeeManagement.API.Middleware
 
                 context.Response.Clear();
 
+                var problem = new ProblemDetails
+                {
+                    Status = StatusCodes.Status500InternalServerError,
+
+                    Title = "Internal Server Error",
+
+                    Detail = "An unexpected error occurred. Please try again later.",
+
+                    Instance = context.Request.Path
+                };
+
+                problem.Extensions["traceId"] =
+                    context.TraceIdentifier;
+
                 context.Response.StatusCode =
                     StatusCodes.Status500InternalServerError;
 
-                var errorResponse = new ErrorResponseDto
-                {
-                    StatusCode = 500,
-
-                    Message = "An unexpected error occurred. Please try again later.",
-
-                    TraceId = context.TraceIdentifier
-                };
-
                 await context.Response.WriteAsJsonAsync(
-                    errorResponse
-                );
+     problem,
+     options: null,
+     contentType: "application/problem+json",
+     cancellationToken: context.RequestAborted
+ );
             }
         }
     }

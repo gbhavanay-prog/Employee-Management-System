@@ -1,7 +1,6 @@
 console.log("LATEST EMPLOYEE.JS FILE LOADED");
 
-const API_URL = "https://localhost:7148/api/employees";
-
+const API_URL = "/api/employees";
 // GLOBAL VARIABLES
 
 //let allEmployees = [];
@@ -246,14 +245,6 @@ function displayEmployees(employees) {
 
         });
 
-
-        // ACTIONS COLUMN
-
-        const actionCell = document.createElement("td");
-
-
-        // ONLY ADMIN CAN EDIT AND DELETE
-
         // ACTIONS COLUMN - ADMIN ONLY
 
         if (isAdmin()) {
@@ -278,7 +269,6 @@ function displayEmployees(employees) {
 
             actionCell.appendChild(editButton);
 
-
             // DELETE BUTTON
 
             const deleteButton = document.createElement("button");
@@ -298,14 +288,12 @@ function displayEmployees(employees) {
             actionCell.appendChild(deleteButton);
 
             row.appendChild(actionCell);
-
         }
 
         table.appendChild(row);
 
     });
 }
-
 
 // LOAD DEPARTMENTS FROM API
 
@@ -317,7 +305,7 @@ async function loadDepartments() {
         const response = await authFetch(`${API_URL}/departments`);
 
         if (!response.ok) {
-            throw new Error("Unable to load departments");
+            throw new Error(await getApiError(response));
         }
 
         const departments = await response.json();
@@ -353,6 +341,10 @@ async function loadDepartments() {
 
         console.error("Department error:", error);
 
+        showMessage(
+            error.message || "Unable to load departments.",
+            "error"
+        );
     }
 }
 
@@ -378,9 +370,8 @@ async function updateDashboard() {
         const response = await authFetch(`${API_URL}/dashboard`);
 
         if (!response.ok) {
-            throw new Error("Unable to load dashboard");
+            throw new Error(await getApiError(response));
         }
-
         const dashboard = await response.json();
 
         document.getElementById("totalEmployees").textContent =
@@ -401,6 +392,10 @@ async function updateDashboard() {
 
         console.error("Dashboard error:", error);
 
+        showMessage(
+            error.message || "Unable to load dashboard.",
+            "error"
+        );
     }
 }
 
@@ -581,7 +576,11 @@ async function getApiError(response) {
 
         const errorData = JSON.parse(errorText);
 
-        if (errorData.errors) {
+        if (response.status >= 500) {
+
+            message += ": An unexpected error occurred. Please try again later.";
+
+        } else if (errorData.errors) {
 
             message += ": " +
                 Object.values(errorData.errors)
@@ -597,19 +596,35 @@ async function getApiError(response) {
                     "Please check your details.");
         }
 
+        if (errorData.traceId) {
+
+            console.error("Trace ID:", errorData.traceId);
+
+            if (response.status >= 500) {
+
+                message += ` Reference ID: ${errorData.traceId}`;
+            }
+        }
+
     } catch {
 
-        if (errorText && response.status < 500) {
+        if (response.status >= 500) {
 
-            message += ": " + errorText;
+            message += ": An unexpected error occurred. Please try again later.";
+
+        } else if (
+            errorText.trim() &&
+            response.headers.get("content-type")?.includes("text/plain")
+        ) {
+
+            message += ": " + errorText.trim();
         }
     }
 
-    console.error("Backend response:", errorText);
+    console.error("API request failed:", response.status);
 
     return message;
 }
-
 
 // ADD OR UPDATE EMPLOYEE
 
@@ -730,7 +745,7 @@ employeeForm.addEventListener("submit", async function (event) {
 
         console.log("Request Method:", method);
 
-        console.log("Employee Data:", employee);
+        //console.log("Employee Data:", employee);
 
 
         // SEND API REQUEST
