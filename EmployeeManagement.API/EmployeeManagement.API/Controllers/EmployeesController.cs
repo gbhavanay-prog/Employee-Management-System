@@ -31,7 +31,7 @@ namespace EmployeeManagement.API.Controllers
                 Status = employee.Status
             };
         }
-
+         
         // GET ALL
         [Authorize(Policy = "AdminOrUser")]
         [HttpGet]

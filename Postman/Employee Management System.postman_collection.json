@@ -1,0 +1,1521 @@
+{
+  "info": {
+    "_postman_id": "15507eba-5818-4670-912a-fd54849a583e",
+    "name": "Employee Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "61063509",
+    "_collection_link": "https://go.postman.co/collection/61063509-15507eba-5818-4670-912a-fd54849a583e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Admin Authentication and CRUD",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login successful - Status 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is in JSON format\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Access token is generated\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.token).to.be.a(\"string\");",
+                  "    pm.expect(data.token.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"User ID is valid\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.userId).to.be.a(\"number\");",
+                  "    pm.expect(data.userId).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"User role is Admin\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.role).to.eql(\"Admin\");",
+                  "});",
+                  "",
+                  "pm.test(\"JWT contains three sections\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.token.split(\".\").length).to.eql(3);",
+                  "});",
+                  "",
+                  "pm.test(\"Refresh token cookie is generated\", function () {",
+                  "    pm.expect(pm.cookies.has(\"refreshToken\")).to.be.true;",
+                  "});",
+                  "",
+                  "// Clear previous authentication variables",
+                  "pm.environment.unset(\"access_token\");",
+                  "pm.environment.unset(\"old_refresh_token\");",
+                  "",
+                  "// Store Admin access token and refresh token",
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    if (data.role === \"Admin\" &&",
+                  "        typeof data.token === \"string\" &&",
+                  "        data.token.length > 0) {",
+                  "",
+                  "        pm.environment.set(\"access_token\", data.token);",
+                  "",
+                  "        const cookie = pm.response.headers.all().find(h =>",
+                  "            h.key.toLowerCase() === \"set-cookie\" &&",
+                  "            h.value.startsWith(\"refreshToken=\")",
+                  "        );",
+                  "",
+                  "        if (cookie) {",
+                  "            const token = cookie.value",
+                  "                .split(\";\")[0]",
+                  "                .substring(\"refreshToken=\".length);",
+                  "",
+                  "            pm.environment.set(\"old_refresh_token\", token);",
+                  "        }",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test(\"Original refresh token captured\", function () {",
+                  "    const token = pm.environment.get(\"old_refresh_token\");",
+                  "",
+                  "    pm.expect(token).to.be.a(\"string\");",
+                  "    pm.expect(token.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{admin_email}}\",\r\n    \"password\": \"{{admin_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Employees",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is in JSON format\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains an employee array\", function () {",
+                  "    const employees = pm.response.json();",
+                  "",
+                  "    pm.expect(employees).to.be.an(\"array\");",
+                  "});",
+                  "",
+                  "pm.test(\"Employee list is not empty\", function () {",
+                  "    const employees = pm.response.json();",
+                  "",
+                  "    pm.expect(employees.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Employees contain required properties\", function () {",
+                  "    const employees = pm.response.json();",
+                  "",
+                  "    employees.forEach(employee => {",
+                  "        pm.expect(employee).to.have.property(\"employeeId\");",
+                  "        pm.expect(employee).to.have.property(\"employeeName\");",
+                  "        pm.expect(employee).to.have.property(\"employeeEmail\");",
+                  "        pm.expect(employee).to.have.property(\"department\");",
+                  "        pm.expect(employee).to.have.property(\"jobTitle\");",
+                  "        pm.expect(employee).to.have.property(\"status\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Employee By ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is in JSON format\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains an employee object\", function () {",
+                  "    const employee = pm.response.json();",
+                  "",
+                  "    pm.expect(employee).to.be.an(\"object\");",
+                  "});",
+                  "",
+                  "pm.test(\"Correct employee ID is returned\", function () {",
+                  "    const employee = pm.response.json();",
+                  "",
+                  "    pm.expect(employee.employeeId).to.eql(13);",
+                  "});",
+                  "",
+                  "pm.test(\"Employee contains required properties\", function () {",
+                  "    const employee = pm.response.json();",
+                  "",
+                  "    pm.expect(employee).to.have.property(\"employeeName\");",
+                  "    pm.expect(employee).to.have.property(\"employeeEmail\");",
+                  "    pm.expect(employee).to.have.property(\"department\");",
+                  "    pm.expect(employee).to.have.property(\"jobTitle\");",
+                  "    pm.expect(employee).to.have.property(\"status\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Employees/13",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees",
+                "13"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is in JSON format\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Employee ID is generated\", function () {",
+                  "    const employee = pm.response.json();",
+                  "",
+                  "    pm.expect(employee.employeeId).to.be.a(\"number\");",
+                  "    pm.expect(employee.employeeId).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"Employee name is correct\", function () {",
+                  "    const employee = pm.response.json();",
+                  "",
+                  "    pm.expect(employee.employeeName).to.eql(\"Automation Test\");",
+                  "});",
+                  "",
+                  "pm.test(\"Employee status is Active\", function () {",
+                  "    const employee = pm.response.json();",
+                  "",
+                  "    pm.expect(employee.status).to.eql(\"Active\");",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const employee = pm.response.json();",
+                  "",
+                  "    pm.environment.set(\"employee_id\", employee.employeeId);",
+                  "}",
+                  ""
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"employee_id\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"employeeName\": \"Automation Test\",\r\n    \"employeeEmail\": \"automation{{$guid}}@example.com\",\r\n    \"department\": \"IT\",\r\n    \"jobTitle\": \"Software Developer\",\r\n    \"status\": \"Active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Employee updated successfully\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});",
+                  "",
+                  "pm.test(\"Employee ID variable exists\", function () {",
+                  "    const employeeId = pm.environment.get(\"employee_id\");",
+                  "",
+                  "    pm.expect(Number(employeeId)).to.be.above(0);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = Number(pm.environment.get(\"employee_id\"));",
+                  "",
+                  "if (!Number.isInteger(id) || id <= 0) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"employeeName\": \"Automation Test Updated\",\r\n    \"employeeEmail\": \"updated{{$timestamp}}@example.com\",\r\n    \"department\": \"Finance\",\r\n    \"jobTitle\": \"Senior Developer\",\r\n    \"status\": \"Inactive\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Employees/{{employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees",
+                "{{employee_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Employee deleted successfully\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = Number(pm.environment.get(\"employee_id\"));",
+                  "",
+                  "if (!Number.isInteger(id) || id <= 0) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Employees/{{employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees",
+                "{{employee_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Deleted Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Deleted employee no longer exists\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 404) {",
+                  "    pm.environment.unset(\"employee_id\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = Number(pm.environment.get(\"employee_id\"));",
+                  "",
+                  "if (!Number.isInteger(id) || id <= 0) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Employees/{{employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees",
+                "{{employee_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authentication Security",
+      "item": [
+        {
+          "name": "Get Employees Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unauthorized access is rejected\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Access Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid JWT token is rejected\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_secret_18f5}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "",
+                  "pm.test(\"Invalid login credentials are rejected\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Access token is not generated\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.token).to.be.undefined;",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"tester@gmail.com\",\r\n    \"password\": \"IncorrectPassword123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing CSRF Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Missing CSRF header is rejected\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF",
+                "value": "true"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/Auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Token refresh successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"New access token is generated\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.token).to.be.a(\"string\");",
+                  "    pm.expect(data.token.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"New access token differs from old token\", function () {",
+                  "    const data = pm.response.json();",
+                  "    const oldToken = pm.environment.get(\"access_token\");",
+                  "",
+                  "    pm.expect(data.token).to.be.a(\"string\");",
+                  "    pm.expect(oldToken).to.be.a(\"string\");",
+                  "    pm.expect(data.token).to.not.eql(oldToken);",
+                  "});",
+                  "",
+                  "pm.test(\"Refresh token cookie is generated\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.cookies.has(\"refreshToken\")).to.be.true;",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(",
+                  "        \"access_token\",",
+                  "        pm.response.json().token",
+                  "    );",
+                  "}",
+                  "pm.test(\"Refresh token rotation verified\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const oldToken = pm.environment.get(\"old_refresh_token\");",
+                  "",
+                  "    const cookie = pm.response.headers.all().find(h =>",
+                  "        h.key.toLowerCase() === \"set-cookie\" &&",
+                  "        h.value.startsWith(\"refreshToken=\")",
+                  "    );",
+                  "",
+                  "    pm.expect(cookie).to.exist;",
+                  "",
+                  "    const newToken = cookie.value",
+                  "        .split(\";\")[0]",
+                  "        .substring(\"refreshToken=\".length);",
+                  "",
+                  "    pm.expect(oldToken).to.be.a(\"string\");",
+                  "    pm.expect(oldToken.length).to.be.above(0);",
+                  "",
+                  "    pm.expect(newToken.length).to.be.above(0);",
+                  "    pm.expect(newToken).to.not.eql(oldToken);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/Auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Revoked Refresh Token Replay",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const oldToken = pm.environment.get(\"old_refresh_token\");",
+                  "",
+                  "if (!oldToken || oldToken.startsWith(\"refreshToken=\")) {",
+                  "    throw new Error(\"Missing or incorrectly formatted old refresh token\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Revoked refresh token is rejected\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"No new access token is issued\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data).to.not.have.property(\"token\");",
+                  "});",
+                  "",
+                  "// Clean up temporary refresh token",
+                  "pm.environment.unset(\"old_refresh_token\");"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              },
+              {
+                "key": "Cookie",
+                "value": "refreshToken={{old_refresh_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/Auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Role-Based Authorization",
+      "item": [
+        {
+          "name": "Create Security Test Employee",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.unset(\"security_employee_id\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Security test employee created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Valid employee ID generated\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.employeeId).to.be.a(\"number\");",
+                  "    pm.expect(data.employeeId).to.be.above(0);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    if (Number.isInteger(data.employeeId) &&",
+                  "        data.employeeId > 0) {",
+                  "",
+                  "        pm.environment.set(",
+                  "            \"security_employee_id\",",
+                  "            data.employeeId",
+                  "        );",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"employeeName\": \"Security Test Employee\",\r\n    \"employeeEmail\": \"securitytest{{$guid}}@example.com\",\r\n    \"department\": \"IT\",\r\n    \"jobTitle\": \"Test Developer\",\r\n    \"status\": \"Active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regular User Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Regular user login successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"User access token is generated\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.token).to.be.a(\"string\");",
+                  "    pm.expect(data.token.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test(\"User role is correct\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data.role).to.eql(\"User\");",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(",
+                  "        \"user_access_token\",",
+                  "        pm.response.json().token",
+                  "    );",
+                  "} else {",
+                  "    pm.environment.unset(\"user_access_token\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"{{user_email}}\",\r\n    \"password\": \"{{user_password}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User Can View Employees",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Regular user can view employees\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is in JSON format\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"Employee list is returned\", function () {",
+                  "    const data = pm.response.json();",
+                  "",
+                  "    pm.expect(data).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/Employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User Cannot Add Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Regular user cannot create employee\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Employee creation is rejected\", function () {",
+                  "    pm.expect(pm.response.code).to.not.eql(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"employeeName\": \"Unauthorized Test\",\r\n    \"employeeEmail\": \"unauthorized{{$timestamp}}@example.com\",\r\n    \"department\": \"IT\",\r\n    \"jobTitle\": \"Developer\",\r\n    \"status\": \"Active\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User Cannot Update Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Regular user cannot update employee\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Employee update is rejected\", function () {",
+                  "    pm.expect(pm.response.code).to.not.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = Number(",
+                  "    pm.environment.get(\"security_employee_id\")",
+                  ");",
+                  "",
+                  "if (!Number.isInteger(id) || id <= 0) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"employeeName\": \"Unauthorized Update\",\r\n    \"employeeEmail\": \"unauthorizedupdate@example.com\",\r\n    \"department\": \"IT\",\r\n    \"jobTitle\": \"Developer\",\r\n    \"status\": \"Inactive\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Employees/{{security_employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees",
+                "{{security_employee_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User Cannot Delete Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Regular user cannot delete employee\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Employee deletion is rejected\", function () {",
+                  "    pm.expect(pm.response.code).to.not.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = Number(",
+                  "    pm.environment.get(\"security_employee_id\")",
+                  ");",
+                  "",
+                  "if (!Number.isInteger(id) || id <= 0) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{user_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/Employees/{{security_employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees",
+                "{{security_employee_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup Security Test Employee",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = Number(",
+                  "    pm.environment.get(\"security_employee_id\")",
+                  ");",
+                  "",
+                  "if (!Number.isInteger(id) || id <= 0) {",
+                  "    pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Security test employee deleted\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});",
+                  "",
+                  "if ([200, 204].includes(pm.response.code)) {",
+                  "    pm.environment.unset(\"security_employee_id\");",
+                  "}",
+                  "",
+                  "pm.test(\"Temporary employee variable cleared\", function () {",
+                  "    pm.expect(",
+                  "        pm.environment.get(\"security_employee_id\")",
+                  "    ).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/Employees/{{security_employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Employees",
+                "{{security_employee_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Logout Security",
+      "item": [
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Logout successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Refresh token cookie expiration is sent\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "",
+                  "    const cookie = pm.response.headers.get(\"Set-Cookie\");",
+                  "",
+                  "    pm.expect(cookie).to.be.a(\"string\");",
+                  "    pm.expect(cookie).to.include(\"refreshToken=\");",
+                  "    pm.expect(cookie).to.match(/expires=|max-age=0/i);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.unset(\"access_token\");",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/Auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh After Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refresh after logout is rejected\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Protection",
+                "value": "1"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/Auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "Auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "json_web_token_0xqx",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_0mjz",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_1dhk",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_126c",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_0s1u",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0yh5",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_0eik",
+      "secret": true
+    },
+    {
+      "key": "auth_secret_18f5",
+      "secret": true
+    }
+  ]
+}

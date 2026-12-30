@@ -3,6 +3,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Cryptography;
 
 namespace EmployeeManagement.API.Services
 {
@@ -77,7 +78,7 @@ namespace EmployeeManagement.API.Services
 
                 expires: DateTime.UtcNow.AddMinutes(
                     _configuration.GetValue<int>(
-                        "Jwt:ExpiryMinutes", 60
+                        "Jwt:ExpiryMinutes", 15
                     )
                 ),
 
@@ -88,6 +89,20 @@ namespace EmployeeManagement.API.Services
 
             return new JwtSecurityTokenHandler()
                 .WriteToken(token);
+        }
+        public string GenerateRefreshToken()
+        {
+            return Convert.ToBase64String(
+                RandomNumberGenerator.GetBytes(64)
+            );
+        }
+        public string HashRefreshToken(string token)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(token);
+
+            byte[] hash = SHA256.HashData(bytes);
+
+            return Convert.ToHexString(hash);
         }
     }
 }

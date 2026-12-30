@@ -1,19 +1,17 @@
-﻿
-using EmployeeManagement.API.Data;
+﻿using EmployeeManagement.API.Data;
 using EmployeeManagement.API.DTOs;
 using EmployeeManagement.API.Models;
 using EmployeeManagement.API.Constants;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace EmployeeManagement.API.Services
 {
     public class AuthService : IAuthService
     {
         private readonly AppDbContext _context;
-
         private readonly IJwtService _jwtService;
-
         private readonly IPasswordHasher<User> _passwordHasher;
 
         public AuthService(
@@ -26,7 +24,6 @@ namespace EmployeeManagement.API.Services
             _passwordHasher = passwordHasher;
         }
 
-
         // REGISTER USER
 
         public async Task<bool> RegisterAsync(
@@ -35,7 +32,6 @@ namespace EmployeeManagement.API.Services
             var email = registerDto.Email
                 .Trim()
                 .ToLowerInvariant();
-
 
             // CHECK DUPLICATE EMAIL
 
@@ -47,20 +43,15 @@ namespace EmployeeManagement.API.Services
                 return false;
             }
 
-
             // CREATE USER
 
             var user = new User
             {
                 Username = registerDto.Username.Trim(),
-
                 Email = email,
-
                 Role = UserRoles.User,
-
                 CreatedAt = DateTime.UtcNow
             };
-
 
             // HASH PASSWORD
 
@@ -69,7 +60,6 @@ namespace EmployeeManagement.API.Services
                     user,
                     registerDto.Password
                 );
-
 
             // SAVE USER
 
@@ -80,16 +70,14 @@ namespace EmployeeManagement.API.Services
             return true;
         }
 
-
         // LOGIN USER
 
-        public async Task<AuthResponseDto?> LoginAsync(
+        public async Task<AuthResult?> LoginAsync(
             LoginDto loginDto)
         {
             var email = loginDto.Email
                 .Trim()
                 .ToLowerInvariant();
-
 
             // FIND USER
 
@@ -102,7 +90,6 @@ namespace EmployeeManagement.API.Services
             {
                 return null;
             }
-
 
             // VERIFY PASSWORD
 
@@ -118,7 +105,6 @@ namespace EmployeeManagement.API.Services
                 return null;
             }
 
-
             // UPDATE PASSWORD HASH IF REQUIRED
 
             if (result ==
@@ -133,8 +119,121 @@ namespace EmployeeManagement.API.Services
                 await _context.SaveChangesAsync();
             }
 
+            // GENERATE AND STORE TOKENS
 
-            // GENERATE JWT TOKEN
+            var authResult = CreateAuthResult(user);
+
+            await _context.SaveChangesAsync();
+
+            return authResult;
+        }
+
+        // REFRESH TOKEN ROTATION
+
+        public async Task<AuthResult?> RefreshTokenAsync(
+            string refreshToken)
+        {
+            if (string.IsNullOrWhiteSpace(refreshToken))
+            {
+                return null;
+            }
+
+            // HASH INCOMING REFRESH TOKEN
+
+            var tokenHash =
+                _jwtService.HashRefreshToken(refreshToken);
+
+            // START DATABASE TRANSACTION
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            var now = DateTime.UtcNow;
+
+            // FIND EXISTING REFRESH TOKEN
+
+            var existingToken = await _context.RefreshTokens
+                .AsNoTracking()
+                .Include(rt => rt.User)
+                .FirstOrDefaultAsync(
+                    rt => rt.TokenHash == tokenHash
+                );
+
+            // VALIDATE REFRESH TOKEN
+
+            if (existingToken == null ||
+                existingToken.RevokedAt != null ||
+                existingToken.ExpiresAt <= now)
+            {
+                return null;
+            }
+
+            // ATOMICALLY REVOKE OLD REFRESH TOKEN
+
+            var revokedRows = await _context.RefreshTokens
+                .Where(rt =>
+                    rt.RefreshTokenId ==
+                        existingToken.RefreshTokenId &&
+                    rt.RevokedAt == null &&
+                    rt.ExpiresAt > DateTime.UtcNow)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        rt => rt.RevokedAt,
+                        (DateTime?)now
+                    )
+                );
+
+            if (revokedRows != 1)
+            {
+                return null;
+            }
+
+            // GENERATE NEW ACCESS AND REFRESH TOKENS
+
+            var authResult =
+                CreateAuthResult(existingToken.User);
+
+            await _context.SaveChangesAsync();
+
+            // COMMIT TOKEN ROTATION
+
+            await transaction.CommitAsync();
+
+            return authResult;
+        }
+
+        // REVOKE REFRESH TOKEN DURING LOGOUT
+
+        public async Task RevokeRefreshTokenAsync(
+            string refreshToken)
+        {
+            if (string.IsNullOrWhiteSpace(refreshToken))
+            {
+                return;
+            }
+
+            var tokenHash =
+                _jwtService.HashRefreshToken(refreshToken);
+
+            var now = DateTime.UtcNow;
+
+            await _context.RefreshTokens
+                .Where(rt =>
+                    rt.TokenHash == tokenHash &&
+                    rt.RevokedAt == null)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        rt => rt.RevokedAt,
+                        (DateTime?)now
+                    )
+                );
+        }
+
+        // GENERATE ACCESS AND REFRESH TOKENS
+
+        private AuthResult CreateAuthResult(User user)
+        {
+            // GENERATE JWT ACCESS TOKEN
 
             var token = _jwtService.GenerateToken(
                 user.UserId.ToString(),
@@ -142,20 +241,60 @@ namespace EmployeeManagement.API.Services
                 user.Role
             );
 
+            // GENERATE SECURE REFRESH TOKEN
 
-            // RETURN AUTHENTICATION RESPONSE
+            var refreshToken =
+                _jwtService.GenerateRefreshToken();
 
-            return new AuthResponseDto
+            var now = DateTime.UtcNow;
+
+            var refreshTokenExpiresAt = now.AddDays(7);
+
+            // CREATE REFRESH TOKEN DATABASE RECORD
+
+            var refreshTokenEntity = new RefreshToken
             {
+                TokenHash =
+                    _jwtService.HashRefreshToken(refreshToken),
+
                 UserId = user.UserId,
 
-                Username = user.Username,
+                CreatedAt = now,
 
-                Email = user.Email,
+                ExpiresAt = refreshTokenExpiresAt
+            };
 
-                Role = user.Role,
+            // ADD REFRESH TOKEN TO DATABASE CONTEXT
 
-                Token = token
+            _context.RefreshTokens.Add(refreshTokenEntity);
+
+            // READ ACCESS TOKEN EXPIRATION
+
+            var jwtToken = new JwtSecurityTokenHandler()
+                .ReadJwtToken(token);
+
+            // RETURN AUTHENTICATION RESULT
+
+            return new AuthResult
+            {
+                Response = new AuthResponseDto
+                {
+                    UserId = user.UserId,
+
+                    Username = user.Username,
+
+                    Email = user.Email,
+
+                    Role = user.Role,
+
+                    Token = token,
+
+                    ExpiresAt = jwtToken.ValidTo
+                },
+
+                RefreshToken = refreshToken,
+
+                RefreshTokenExpiresAt = refreshTokenExpiresAt
             };
         }
     }

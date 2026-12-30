@@ -11,7 +11,6 @@ using EmployeeManagement.API.Constants;
 using Microsoft.AspNetCore.Identity;
 using EmployeeManagement.API.Models;
 using Microsoft.OpenApi;
-using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,8 +42,6 @@ builder.Services.AddControllers();
 
 // DEPENDENCY INJECTION
 
-
-
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
 builder.Services.AddScoped<IJwtService, JwtService>();
@@ -54,7 +51,6 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 
-
 // DATABASE CONFIGURATION
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -62,12 +58,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     ));
 
-
-// OPENAPI CONFIGURATION
-
-// OPENAPI CONFIGURATION WITH JWT AUTHORIZATION
-
-// OPENAPI CONFIGURATION WITH JWT AUTHORIZATION
 
 // OPENAPI CONFIGURATION WITH JWT AUTHORIZATION
 
@@ -103,23 +93,6 @@ builder.Services.AddOpenApi(options =>
 
             return Task.CompletedTask;
         });
-});
-
-// CORS CONFIGURATION
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowFrontend", policy =>
-    {
-        policy
-            .WithOrigins(
-                "http://127.0.0.1:5500",
-                "http://localhost:5500",
-                "http://172.16.1.18:5500"
-            )
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
 });
 
 
@@ -162,9 +135,6 @@ builder.Services.AddAuthentication(
 });
 
 
-// AUTHORIZATION SERVICES
-
-
 // ROLE-BASED AUTHORIZATION POLICIES
 
 builder.Services.AddAuthorization(options =>
@@ -199,6 +169,11 @@ app.UseSerilogRequestLogging();
 app.UseMiddleware<ExceptionMiddleware>();
 
 
+// HTTPS REDIRECTION
+
+app.UseHttpsRedirection();
+
+
 // SWAGGER CONFIGURATION
 
 if (app.Environment.IsDevelopment())
@@ -215,14 +190,53 @@ if (app.Environment.IsDevelopment())
 }
 
 
-// HTTPS REDIRECTION
+// SERVE FRONTEND FILES
 
-app.UseHttpsRedirection();
+app.UseDefaultFiles();
+
+app.UseStaticFiles();
 
 
-// CORS MIDDLEWARE
+// AUTHENTICATION RESPONSE SECURITY
+// AND CSRF PROTECTION
 
-app.UseCors("AllowFrontend");
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/Auth"))
+    {
+        // PREVENT CACHING OF AUTHENTICATION RESPONSES
+
+        context.Response.Headers["Cache-Control"] = "no-store";
+
+        context.Response.Headers["Pragma"] = "no-cache";
+
+
+        // VALIDATE CSRF HEADER FOR POST REQUESTS
+
+        if (HttpMethods.IsPost(context.Request.Method))
+        {
+            if (!context.Request.Headers.TryGetValue(
+                    "X-CSRF-Protection",
+                    out var headerValue
+                ) ||
+                headerValue.Count != 1 ||
+                headerValue[0] != "1")
+            {
+                context.Response.StatusCode =
+                    StatusCodes.Status403Forbidden;
+
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    message = "CSRF validation failed."
+                });
+
+                return;
+            }
+        }
+    }
+
+    await next();
+});
 
 
 // AUTHENTICATION MIDDLEWARE

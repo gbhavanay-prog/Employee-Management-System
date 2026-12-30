@@ -1,7 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using EmployeeManagement.API.Constants;
-namespace EmployeeManagement.API.Models 
-{ 
+
+namespace EmployeeManagement.API.Models
+{
     public class User
     {
         [Key]
@@ -24,5 +25,9 @@ namespace EmployeeManagement.API.Models
         public string Role { get; set; } = UserRoles.User;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // Refresh token relationship
+        public ICollection<RefreshToken> RefreshTokens { get; set; }
+            = new List<RefreshToken>();
     }
 }

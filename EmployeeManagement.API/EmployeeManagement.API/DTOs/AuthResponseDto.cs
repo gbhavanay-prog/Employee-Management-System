@@ -1,5 +1,4 @@
-﻿
-namespace EmployeeManagement.API.DTOs
+﻿namespace EmployeeManagement.API.DTOs
 {
     public class AuthResponseDto
     {
@@ -12,5 +11,7 @@ namespace EmployeeManagement.API.DTOs
         public string Role { get; set; } = string.Empty;
 
         public string Token { get; set; } = string.Empty;
+
+        public DateTime ExpiresAt { get; set; }
     }
 }

@@ -134,3 +134,4 @@ GET https://localhost:7148/api/employees/dashboard
 ### GET UNIQUE DEPARTMENTS
 
 GET https://localhost:7148/api/employees/departments
+

@@ -1,0 +1,169 @@
+
+/* =========================
+   GLOBAL STYLES
+========================= */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+
+/* =========================
+   AUTHENTICATION CONTAINER
+========================= */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    padding: 35px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+    .auth-card h1 {
+        text-align: center;
+        font-size: 26px;
+        margin-bottom: 10px;
+    }
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+
+/* =========================
+   FORM INPUTS
+========================= */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-size: 14px;
+        outline: none;
+    }
+
+        .form-group input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+
+/* =========================
+   AUTHENTICATION BUTTON
+========================= */
+
+.auth-button {
+    width: 100%;
+    padding: 14px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+    .auth-button:hover {
+        background: #1d4ed8;
+    }
+
+    .auth-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+
+/* =========================
+   LOGIN AND REGISTER LINKS
+========================= */
+
+.auth-link {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 14px;
+}
+
+    .auth-link a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .auth-link a:hover {
+            text-decoration: underline;
+        }
+
+
+/* =========================
+   AUTHENTICATION MESSAGES
+========================= */
+
+.auth-message:empty {
+    display: none;
+}
+
+.auth-message {
+    padding: 12px;
+    margin-bottom: 18px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+    .auth-message.error {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .auth-message.success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+
+/* =========================
+   RESPONSIVE DESIGN
+========================= */
+
+@media screen and (max-width: 480px) {
+
+    .auth-card {
+        padding: 25px;
+    }
+
+        .auth-card h1 {
+            font-size: 22px;
+        }
+}

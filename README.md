@@ -9,6 +9,7 @@ This project demonstrates practical experience in backend development, RESTful A
 ## Technologies Used
 
 ### Backend
+
 - C#
 - ASP.NET Core Web API
 - Entity Framework Core
@@ -16,15 +17,18 @@ This project demonstrates practical experience in backend development, RESTful A
 - REST APIs
 
 ### Frontend
+
 - HTML5
 - CSS3
 - JavaScript
 - Fetch API
 
 ### Database
+
 - Microsoft SQL Server
 
 ### Development Tools
+
 - Visual Studio
 - Visual Studio Code
 - Swagger
@@ -49,17 +53,17 @@ This project demonstrates practical experience in backend development, RESTful A
 ## Project Architecture
 
 Frontend (HTML, CSS, JavaScript)
-        |
-        v
+|
+v
 ASP.NET Core Web API
-        |
-        v
+|
+v
 Service Layer
-        |
-        v
+|
+v
 Entity Framework Core
-        |
-        v
+|
+v
 SQL Server Database
 
 ## Project Structure
@@ -106,24 +110,77 @@ Master's in Information Technology Student
 
 Passionate about .NET development, backend engineering, cloud technologies, and building scalable applications.
 
-GitHub: https://github.com/gbhavanay-prog
----
+## GitHub: https://github.com/gbhavanay-prog
 
 ## Application Screenshots
 
 ### Employee Dashboard
+
 ![Employee Dashboard](screenshots/dashboard.png)
 
 ### Add Employee
+
 ![Add Employee](screenshots/add-employee.png)
 
 ### Edit Employee
+
 ![Edit Employee](screenshots/edit-employee.png)
 
 ### Search and Filter
+
 ![Search and Filter](screenshots/search-filter.png)
 
 ### Swagger API Documentation
+
 ![Swagger API](screenshots/swagger-api.png)
 
 ---
+
+## Authentication and Security
+
+- JWT-based authentication
+- Role-based authorization (Admin and User)
+- Secure password hashing using ASP.NET Core Identity PasswordHasher
+- Access token expiration and automatic renewal
+- Refresh token rotation and revocation
+- SHA-256 refresh token hashing
+- Secure, HttpOnly and SameSite cookies
+- CSRF protection
+- Secure logout and session management
+
+## Automated API Testing with Postman
+
+The project includes an automated Postman collection for validating API functionality, authentication and authorization.
+
+### Test Coverage
+
+- Employee CRUD operations
+- Admin and regular user authentication
+- JWT token validation
+- Unauthorized access rejection
+- Role-based access restrictions
+- Refresh token rotation
+- Revoked refresh token replay protection
+- Refresh requests after logout
+- Automated test data creation and cleanup
+
+### Running the Tests
+
+1. Start the ASP.NET Core Web API.
+2. Import the collection from the `Postman` directory.
+3. Configure the following local environment variables:
+
+| Variable         | Description                   |
+| ---------------- | ----------------------------- |
+| `base_url`       | Local API base URL            |
+| `admin_email`    | Admin account email           |
+| `admin_password` | Admin account password        |
+| `user_email`     | Regular user account email    |
+| `user_password`  | Regular user account password |
+
+4. Open Postman Collection Runner.
+5. Run the collection in its configured execution order.
+
+Access tokens and temporary employee IDs are generated dynamically during execution.
+
+Actual credentials and authentication tokens are excluded from the repository for security.

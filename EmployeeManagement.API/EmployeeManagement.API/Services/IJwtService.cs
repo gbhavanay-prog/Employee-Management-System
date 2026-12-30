@@ -7,6 +7,11 @@ namespace EmployeeManagement.API.Services
             string userId,
             string username,
             string role
+
         );
+        string GenerateRefreshToken();
+
+        string HashRefreshToken(string token);
     }
+
 }

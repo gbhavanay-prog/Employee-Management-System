@@ -35,3 +35,18 @@ Logs/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+
+
+!!!!!! TOEKN FROM POSTMAN
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjUiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoidGVzdGVyIiwiaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93cy8yMDA4LzA2L2lkZW50aXR5L2NsYWltcy9yb2xlIjoiQWRtaW4iLCJqdGkiOiI2ODhmMTJmNi01M2YwLTRjOGQtYmM2MS0yZTI1ZDI5M2NhMzQiLCJleHAiOjE3OTgyMjk0MTIsImlzcyI6IkVtcGxveWVlTWFuYWdlbWVudEFQSSIsImF1ZCI6IkVtcGxveWVlTWFuYWdlbWVudEZyb250ZW5kIn0.PzoIUaXLFR-KQpig8vlrAyErrfajgF7KJRSz6VAp4LQ
+
+
+
+
+
+!!!!!!!!
+
+
+refreshToken=rplqx2sNewAgvy8BzS9%2BpalNEHw7r4%2F2%2FeLwMXwA%2BiieWb8AEDVhTOM7s0CL79JaDhF46fzbJPyw1x2qahbbXg%3D%3D; Path=/api/Auth; Secure; HttpOnly; Expires=Sat, 02 Jan 2027 15:36:13 GMT;
+
